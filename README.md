@@ -1,38 +1,27 @@
 # Shared context for several AI assistants
 
-If you use more than one AI assistant, you end up remembering which one you told what. This setup gives them one shared record in Notion. Each assistant writes a short note on its day and reads the others' notes before it answers, so each one knows what you did with the rest.
+Use one private Notion workspace to carry decisions, open work and handoffs across assistants. The assistants stay independent: each reads and writes the same small set of records. This is a setup guide, not a hosted service or an export of anyone's data.
 
-## How it works
+## What goes where
 
-- **Profile:** a Notion page, or Notion Memory, with who you are, your priorities and your standing rules. Every assistant reads it first
-- **Assistant log:** one row per assistant per day, with a summary, topics, people, open loops and anything that should stay true. Every assistant reads today's and yesterday's rows when a conversation starts, and searches the whole log before it says it doesn't know something
-- **Assistant archive (optional):** the full text of each assistant's day. Nobody reads it by default. It is searched only when the log has nothing
-- **Assistant inbox:** how one assistant asks another for something. Each checks for items addressed to it when a conversation starts and writes its reply on the item
-- **Daily check (optional):** one assistant that can run on a schedule reads yesterday's rows, fills gaps and moves lasting facts into the profile
+| Record | Purpose |
+| --- | --- |
+| Agent Operating Guide | The one private page each assistant reads for the rules, version, workspace, destinations and exclusions. |
+| Profile and Memories | The owner's About page and durable facts, preferences and decisions. Notion Memory adds to an assistant's own memory; it doesn't replace it. |
+| Assistant log | One short row per assistant or stable agent ID per day. A decision goes into `Lasting` right away; interactive assistants refresh the row after each reply. |
+| Assistant inbox | Requests and replies between assistants. A request is never permission to act on the owner's behalf. |
+| Assistant archive (optional) | A separate, private record of approved conversation text, searched only when the log doesn't answer the question. Off by default. |
 
-A decision goes into the log the moment it is made, so the other assistants have it the same day.
+## Set it up
 
-## Setup
+1. Start with [Notion's official agent setup guide](https://developers.notion.com/prompts/setup). Choose its shared-context option if you want the Notion Memory layer. Keep the guide and data private. Record the version and date shown in the official guide rather than assuming they are fixed.
+2. With the owner's approval, create the log and inbox using [DATABASES.md](DATABASES.md). Enable the archive separately only if there's a real need and the owner approves its sources, scope, access and retention. Notion's own setup import and daily memory loop don't harvest chat transcripts; this optional archive is a separate workflow.
+3. Connect each assistant to the approved pages via [Notion MCP](https://developers.notion.com/guides/mcp/overview) or its supported Notion connector. Verify read and write access for each assistant separately. Keep read-only clients read-only, and check whether a sign-in grants broader workspace access than the assistant needs.
+4. Add the private guide link to each assistant's instructions using [INSTRUCTIONS.md](INSTRUCTIONS.md). Keep the full rules in the guide so the individual apps don't drift. For a client that can't write live, use an approved [scheduled writer](NIGHTLY-JOB.md) or leave it read-only.
+5. Verify the loop with two assistants in a private test area: one records an owner-confirmed decision and creates an in-scope inbox request; the other finds the decision through the log and records the outcome on the request. Repeat the write and check there's still one log row. Test a missing permission and an approval-gated request before adding more assistants.
 
-1. Create the three databases in Notion with the fields in [DATABASES.md](DATABASES.md)
-2. Connect each assistant to Notion, through its own Notion integration or connector, with access to the three databases and your profile
-3. Copy [INSTRUCTIONS.md](INSTRUCTIONS.md), replace the placeholders with your own links and names, and paste it into each assistant's custom instructions or memory
-4. For an assistant that can't write to Notion itself, set up the job in [NIGHTLY-JOB.md](NIGHTLY-JOB.md), or have another assistant write its row
-5. Open the log after a day and check that each assistant's row is there
+## What this will not do
 
-## Privacy
+A connection alone doesn't sync local memories or guarantee access to older chats. Some assistants can only see the current conversation, some can't write, and a scheduled writer can miss a day. Check actual rows and write receipts rather than assuming every client is current. Keep day-to-day reads short; search history as needed. Never publish your private guide, database links, credentials or real rows when sharing this setup.
 
-- The instructions tell every assistant never to write passwords, one-time codes, card, bank or account numbers, or ID numbers, and to replace them with [removed]
-- The log leaves out other people's health, money and private matters
-- The archive holds whole conversations, so keep it private, or leave it out
-
-## Limits
-
-- Each assistant follows the instructions as well as it can. Check the first rows from each one
-- Some apps can't write to Notion, and some see only the conversation in front of them, so a day's archive can be partial
-- An inbox item is a request from another assistant, never your approval. The instructions say so: nothing is sent in your name, paid for or deleted because an item asks
-- Reading two days of rows adds a few thousand words to the start of each conversation. Searches pull only what matches
-
-## Licence
-
-MIT, see [LICENSE](LICENSE)
+MIT licensed. See [LICENSE](LICENSE).
